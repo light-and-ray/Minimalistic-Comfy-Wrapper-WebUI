@@ -185,6 +185,8 @@ def extractMetadata(filepath: str):
                 metadata = json.loads(string)
                 if "nodes" in metadata:
                     workflow = metadata
+                elif "prompt" in metadata:
+                    prompt = metadata["prompt"]
                 else:
                     prompt = metadata
             except json.JSONDecodeError:
