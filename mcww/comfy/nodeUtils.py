@@ -128,6 +128,8 @@ def _getElementFields(apiNode: dict, isInput: bool) -> list[Field]:
                 if isinstance(inputInfo[0], str) and inputInfo[0] != "COMBO":
                     if inputInfo[0] == "STRING":
                         type = DataType.STRING
+                        if apiNode["class_type"] == 'SaveSVGNode':
+                            type = DataType.IMAGE
                     elif inputInfo[0] == "INT":
                         type = DataType.INT
                     elif inputInfo[0] == "FLOAT":
