@@ -32,7 +32,16 @@ Every possible `other args` values (case insensitive):
 - `json`: for `String (Multiline)` input node
 - `md` or `markdown`: for `Preview as Text` output node
 - `show_default`: for `Load Image` or `Load Video` or `Load Audio`
+- `examples=folder`: for `Load Image` in the project view. The folder name keeps its original case.
 - `min, max, step`: for `Int` and `Float` nodes to make them appear as sliders
+
+### Image examples
+
+1. Put a few reference pictures in `storage/examples/Portraits/` on the MCWW server. If you set `--storage-directory`, use its `examples` subfolder. Only put images there that you want to share with users of your WebUI.
+2. Rename a Load Image node to `<Reference:prompt:1> examples=Portraits`. To keep the workflow's default image too, use `<Reference:prompt:1> show_default, examples=Portraits`.
+3. Open the workflow and click a thumbnail to load the full-size image into that input. You can still upload your own image.
+
+Nested paths such as `examples=Characters/Main cast` work. The picker lists images directly in that directory, in filename order. Missing folders, unreadable files and links are skipped. Reload the workflow after changing the files.
 
 > [!NOTE]
 > When you update ComfyUI and workflows break, it can mean it requires re-saving these workflows in ComfyUI, e.g. open them in ComfyUI frontend and press Ctrl+S
