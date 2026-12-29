@@ -1,38 +1,47 @@
 from pathlib import Path, PureWindowsPath
 
 import gradio as gr
-from PIL import Image, ImageOps
+from PIL import Image
 
 from mcww import opts
+from mcww.comfy.exampleCatalog import readImage
+from mcww.comfy.exampleMirror import RemoteExample, getRemoteExamples
 from mcww.utils import isImageExtension
 
 
-def loadExampleImage(path: Path, thumbnail: bool = False) -> Image.Image | None:
+def loadExampleImage(path: Path | RemoteExample, thumbnail: bool = False) -> Image.Image | None:
     try:
+        if isinstance(path, RemoteExample):
+            return path.load()
         # Recheck on selection in case a file or directory was replaced by a link.
         if path.resolve() != path or not path.is_file():
             return None
-        with Image.open(path) as source:
-            if thumbnail:
-                source.thumbnail((160, 160))
-            image = ImageOps.exif_transpose(source)
-            if image.mode not in ("RGB", "RGBA", "L"):
-                image = image.convert("RGBA")
-            return image
+        return readImage(path, thumbnail)
     except (OSError, ValueError, RuntimeError, SyntaxError, Image.DecompressionBombError):
         return None
 
 
-def getImageExamples(subdir: str) -> list[tuple[Path, Image.Image]]:
-    # Workflow titles may come from another machine. Accept either separator,
-    # but only allow subdirectories of the MCWW server's examples folder.
+def getImageExamples(subdir: str) -> list[tuple[Path | RemoteExample, Image.Image]]:
+    # Workflow titles may come from another machine. Accept either separator.
     relative = PureWindowsPath(subdir)
-    if not relative.parts or relative.anchor or ".." in relative.parts or ":" in subdir:
+    if (not relative.parts or relative.anchor or ":" in subdir or "\0" in subdir
+            or any(p.startswith(".") or p.endswith((" ", ".")) for p in relative.parts)):
         return []
+    config = opts.FILE_CONFIG
+    roots = [opts.STORAGE_DIRECTORY]
+    if config and config.input_dir:
+        roots.insert(0, config.input_dir)
     try:
-        root = Path(opts.STORAGE_DIRECTORY).resolve() / "examples"
-        folder = root.joinpath(*relative.parts)
-        if not folder.is_relative_to(root) or folder.resolve() != folder:
+        for base in roots:
+            root = Path(base).resolve() / "examples"
+            folder = root.joinpath(*relative.parts)
+            if not folder.is_relative_to(root) or folder.resolve() != folder:
+                return []
+            if folder.is_dir():
+                break
+        else:
+            if config and config.mode == opts.FilesMode.MIRROR:
+                return getRemoteExamples(relative.as_posix())
             return []
         files = sorted(folder.iterdir(), key=lambda p: (p.name.casefold(), p.name))
     except (OSError, ValueError, RuntimeError):
@@ -65,7 +74,7 @@ def renderImageExamples(component: gr.Image, subdir: str):
             return gr.skip()
         image = loadExampleImage(examples[event.index][0])
         if image is None:
-            gr.Warning("This example is no longer available. Reload the workflow to refresh the list.")
+            gr.Warning("This example is no longer available. Refresh workflows to update the list.")
             return gr.skip()
         return image
 
