@@ -27,7 +27,7 @@ onUiUpdate((updatedElements) => {
         const openInEditorButton = column.querySelector("button.open-in-image-editor-button");
         const key = Array.from(column.classList).find(cls => cls.startsWith('mcww-key-'));
         openInEditorButton.onclick = async () => {
-            const img = column.querySelector("img");
+            const img = column.querySelector(".image-container img");
             if (img) {
                 doSaveStates().then(() => {
                     globalImageEditorForwardedContent = img;

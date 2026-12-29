@@ -37,9 +37,13 @@ class Element:
     def parseMinMaxStep(self):
         return parseMinMaxStep(self.other_text)
     def showDefault(self):
-        if self.other_text.lower().strip() == "show_default":
-            return True
-        return False
+        return any(arg.strip().lower() == "show_default" for arg in self.other_text.split(","))
+    def imageExamplesSubdir(self):
+        for arg in self.other_text.split(","):
+            key, _, value = arg.partition("=")
+            if key.strip().lower() == "examples":
+                return value.strip()
+        return ""
     def isJson(self):
         return self.other_text.lower().strip() == "json"
     def isMarkdown(self):

@@ -32,7 +32,30 @@ Every possible `other args` values (case insensitive):
 - `json`: for `String (Multiline)` input node
 - `md` or `markdown`: for `Preview as Text` output node
 - `show_default`: for `Load Image` or `Load Video` or `Load Audio`
+- `examples=folder`: for `Load Image` in the project view. The folder name keeps its original case.
 - `min, max, step`: for `Int` and `Float` nodes to make them appear as sliders
+
+### Image examples
+
+1. When MCWW runs as a ComfyUI extension or in `same_server` mode, put a few reference pictures in `ComfyUI/input/examples/Portraits/`. If you use a custom ComfyUI input directory, put the `examples` folder there. Only include pictures you want to share with WebUI users.
+2. Rename a Load Image node to `<Reference:prompt:1> examples=Portraits`. To keep the workflow's default image too, use `<Reference:prompt:1> show_default, examples=Portraits`.
+3. Open the workflow and click a thumbnail to load the full-size image into that input. You can still upload your own image.
+
+Nested paths such as `examples=Characters/Main cast` work. The picker lists images directly in that directory in filename order. Missing folders, unreadable files and links are skipped. Reload the workflow after changing the files.
+
+#### Separate ComfyUI and MCWW servers
+
+In `mirror` mode you can mount or sync ComfyUI's `input/examples/` at `storage/input/examples/` on MCWW. A read-only mount works. In any mode, including `direct_links`, you can also keep a local collection at `storage/examples/Portraits/`. These paths use the configured `--storage-directory`. For each group the input directory takes priority, followed by the local collection.
+
+If the two hosts have no shared storage, `mirror` mode can fetch examples from ComfyUI on demand. Copy the single file [exampleCatalog.py](../mcww/comfy/exampleCatalog.py) to the ComfyUI host and run it with ComfyUI's Python (requires Pillow).
+
+```sh
+python exampleCatalog.py /path/to/ComfyUI/input/examples/Portraits
+```
+
+This writes `mcww-examples.json` alongside the pictures. Run it again after changing the folder, then click **Refresh** in MCWW. When neither local directory exists for this group, MCWW reads the previews through ComfyUI's existing `/view` endpoint. It downloads an original only when you select it. If the original has changed since the previews were made, the current input stays intact.
+
+Remote groups support PNG, JPEG, WebP, GIF, BMP and TIFF. Keep each group within 128 images and 4 MiB of previews. The helper skips files over 32 MiB. It never uploads, replaces or deletes the original pictures.
 
 > [!NOTE]
 > When you update ComfyUI and workflows break, it can mean it requires re-saving these workflows in ComfyUI, e.g. open them in ComfyUI frontend and press Ctrl+S

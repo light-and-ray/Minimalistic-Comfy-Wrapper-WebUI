@@ -6,6 +6,7 @@ import uuid, os
 from mcww import queueing, shared, opts
 from mcww.comfy.comfyFile import ComfyFile
 from mcww.utils import DataType
+from mcww.ui.imageExamples import renderImageExamples
 from mcww.ui.presetsWorkflowUI import renderPresetsInWorkflowUI
 from mcww.ui.uiUtils import ( renderHolidaySpecial, JsonTextbox, MCWWMarkdown, getFixTabsElementIdSource,
     getFixTabsElementIdTarget, getARPreview
@@ -177,6 +178,8 @@ class WorkflowUI:
                     returnButton.click(
                         **shared.runJSFunctionKwargs("openImageEditor")
                     )
+                if subdir := element.imageExamplesSubdir():
+                    renderImageExamples(component, subdir)
 
         else:
             component.render()

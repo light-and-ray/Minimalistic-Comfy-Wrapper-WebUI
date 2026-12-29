@@ -9,6 +9,7 @@ from mcww.ui.webUIState import ProjectState, WebUIState
 from mcww.ui.uiUtils import getMcwwLoaderHTML, showRenderingErrorGradio
 from mcww.comfy.workflowConverting import WorkflowIsNotSupported
 from mcww.comfy.workflow import Workflow
+from mcww.comfy.exampleMirror import getRemoteExamples
 from mcww.comfy import comfyAPI
 
 
@@ -27,6 +28,7 @@ class ProjectUI:
 
     @synchronized
     def refreshWorkflows(self):
+        getRemoteExamples.cache_clear()
         comfy_workflows_backup_path = os.path.join(opts.STORAGE_DIRECTORY, "comfy_workflows_backup.json")
         self._workflows = dict()
         try:
